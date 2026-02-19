@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Image Resizer</title>
+</head>
+<body>
+
+<h3>Upload Image</h3>
+<input type="file" id="upload" accept="image/*"><br><br>
+
+Width: <input type="number" id="w" value="300">
+Height: <input type="number" id="h" value="300">
+<button onclick="preview()">Preview</button>
+
+<p id="info"></p>
+
+<canvas id="canvas" style="border:1px solid black;"></canvas>
+<br><br>
+
+<a id="download" style="display:none">Download PNG</a>
+
+<script>
+let originalSize = 0;
+
+document.getElementById("upload").addEventListener("change", function(e){
+  const file = e.target.files[0];
+  originalSize = (file.size / 1024).toFixed(2);
+});
+
+function preview() {
+  const file = document.getElementById("upload").files[0];
+  const width = document.getElementById("w").value;
+  const height = document.getElementById("h").value;
+
+  const img = new Image();
+  img.onload = function () {
+    const canvas = document.getElementById("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, width, height);
+
+    const dataUrl = canvas.toDataURL("image/png");
+
+    // calculate new size
+    const newSize = Math.round((dataUrl.length * 3) / 4 / 1024);
+
+    document.getElementById("info").innerHTML =
+      `Original Size: ${originalSize} KB <br>
+       New Size (approx): ${newSize} KB`;
+
+    const link = document.getElementById("download");
+    link.href = dataUrl;
+    link.download = "converted.png";
+    link.style.display = "inline";
+    link.textContent = "Download PNG";
+  };
+
+  img.src = URL.createObjectURL(file);
+}
+</script>
+
+</body>
+</html>
